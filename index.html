@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Client Order Dashboard 2025–2026</title>
+<style>
+:root {
+  color-scheme: light dark;
+  --font-anthropic-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", "Noto Sans JP", sans-serif;
+  --font-anthropic-serif: Cambria, "Times New Roman", "Noto Serif", "Noto Serif JP", serif;
+  --cds-font-size-caption: 13px; --cds-font-size-body: 15px; --cds-font-size-heading: 16px; --cds-font-size-title: 26px;
+  --cds-font-weight-medium: 600;
+  --cds-gap-xs: 4px; --cds-gap-sm: 8px; --cds-gap-md: 14px; --cds-gap-lg: 22px; --cds-pad-lg: 16px; --cds-radius: 8px;
+  --color-bg: #f4f4f1; --color-panel: #ffffff; --color-fg: #191919; --color-fg-muted: #666666; --color-border-line: #dddddc;
+  --color-ok: #008a17; --color-bad: #dc3c3d; --color-warn: #a86a00;
+  --cds-text-secondary: #666666; --cds-border: #dddddc; --cds-chart-grid: #e8e8e8; --cds-chart-axis: #b5b5b5;
+  --cds-surface-popover: #ffffff; --cds-shadow-popover: 0 4px 14px rgba(0,0,0,.14);
+  --series-1: #257de0; --series-2: #f47230;
+}
+@media (prefers-color-scheme: dark) { :root {
+  --color-bg: #101010; --color-panel: #191919; --color-fg: #efefef; --color-fg-muted: #9c9c9c; --color-border-line: #333333;
+  --color-ok: #0aac23; --color-bad: #eb6263; --color-warn: #fbb315;
+  --cds-text-secondary: #9c9c9c; --cds-border: #333333; --cds-chart-grid: #2c2c2c; --cds-chart-axis: #555555;
+  --cds-surface-popover: #232323; --cds-shadow-popover: 0 4px 14px rgba(0,0,0,.5);
+  --series-1: #338ced; --series-2: #e76624;
+} }
+body { margin: 0; padding: 20px; background: var(--color-bg); }
+.cod { max-width: 1500px; margin: 0 auto; }
+.dash-select { font: inherit; font-size: var(--cds-font-size-caption); color: var(--color-fg); background-color: var(--color-panel); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); padding: 6px 8px; max-width: 100%; }
+.dash-select:focus-visible { outline: 2px solid var(--color-fg); outline-offset: 2px; }
+</style>
+</head>
+<body>
+<style>
+.cod { font-family: var(--font-anthropic-sans); color: var(--color-fg); display: grid; gap: var(--cds-gap-lg); }
+.cod h1 { font-family: var(--font-anthropic-serif); font-weight: 400; font-size: var(--cds-font-size-title); margin: 0; }
+.cod h2 { font-size: var(--cds-font-size-heading); font-weight: var(--cds-font-weight-medium); margin: 0 0 var(--cds-gap-xs); }
+.cod h3 { font-size: var(--cds-font-size-body); font-weight: var(--cds-font-weight-medium); margin: var(--cds-gap-md) 0 var(--cds-gap-xs); }
+.cod-lede { font-size: var(--cds-font-size-body); margin: var(--cds-gap-xs) 0 0; max-width: 70ch; }
+.cod-sub, .cod-note { color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); margin: 0 0 var(--cds-gap-sm); }
+.cod-card { background: var(--color-panel); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); padding: var(--cds-pad-lg); min-width: 0; }
+.cod-filters { display: flex; flex-wrap: wrap; gap: var(--cds-gap-md); align-items: end; }
+.cod-filters label { display: grid; gap: 4px; font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); }
+.cod-btn { font: inherit; font-size: var(--cds-font-size-caption); color: var(--color-fg); background-color: var(--color-bg); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); padding: 6px 12px; cursor: pointer; }
+.cod-btn:focus-visible, .cod-name:focus-visible { outline: 2px solid var(--color-fg); outline-offset: 2px; }
+.cod-input { font: inherit; font-size: var(--cds-font-size-caption); color: var(--color-fg); background-color: var(--color-bg); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); padding: 6px 10px; min-width: 180px; }
+.cod-kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: var(--cds-gap-md); }
+.cod-kpi .lbl { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); margin: 0; }
+.cod-kpi .val { font-family: var(--font-anthropic-serif); font-weight: 400; font-size: var(--cds-font-size-title); margin: 4px 0; line-height: 1.15; }
+.cod-kpi .delta { font-size: var(--cds-font-size-caption); margin: 0; color: var(--color-fg-muted); }
+.cod-up { color: var(--color-ok); } .cod-down { color: var(--color-bad); } .cod-warn { color: var(--color-warn); }
+.cod-two { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: var(--cds-gap-lg); }
+.cod-chart { position: relative; min-height: 280px; }
+.cod-chart svg { display: block; overflow: visible; }
+.cod-chart text, .cod-axis text { fill: var(--cds-text-secondary); font-size: var(--cds-font-size-caption); font-family: var(--font-anthropic-sans); }
+.cod-chart .lbl-strong { fill: var(--color-fg); }
+.cod-grid line { stroke: var(--cds-chart-grid); }
+.cod-base { stroke: var(--cds-chart-axis); }
+.cod-tip { position: absolute; pointer-events: none; background: var(--cds-surface-popover); border: 1px solid var(--cds-border); box-shadow: var(--cds-shadow-popover); border-radius: var(--cds-radius); padding: 6px 10px; font-size: var(--cds-font-size-caption); color: var(--color-fg); white-space: nowrap; z-index: 5; }
+.cod-tip .muted { color: var(--cds-text-secondary); }
+.cod-legend { display: flex; flex-wrap: wrap; gap: var(--cds-gap-md); font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); margin: 0 0 var(--cds-gap-sm); }
+.cod-sw { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 6px; vertical-align: -1px; }
+.cod-msg { color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); margin: var(--cds-gap-md) 0; }
+.cod-scroll { overflow-x: auto; max-width: 100%; }
+.cod-tall { max-height: 520px; overflow-y: auto; }
+.cod table { border-collapse: collapse; width: 100%; font-size: var(--cds-font-size-caption); font-variant-numeric: tabular-nums; }
+.cod th { text-align: left; font-weight: var(--cds-font-weight-medium); color: var(--color-fg-muted); padding: 6px 8px; border-bottom: 1px solid var(--color-border-line); white-space: nowrap; position: sticky; top: 0; background: var(--color-panel); z-index: 1; }
+.cod td { padding: 5px 8px; border-bottom: 1px solid var(--color-border-line); white-space: nowrap; }
+.cod td.num, .cod th.num { text-align: right; }
+.cod-heat td.cell { text-align: center; min-width: 30px; padding: 4px 2px; border-left: 2px solid var(--color-panel); }
+.cod-heat th.m { text-align: center; padding: 6px 2px; font-size: 11px; }
+.cod-heat th.yr { border-left: 2px solid var(--color-border-line); }
+.cod-name { font: inherit; color: var(--color-fg); background: none; border: 0; padding: 0; cursor: pointer; text-align: left; text-decoration: underline dotted; text-underline-offset: 3px; max-width: 220px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; display: block; }
+.cod-heat tr.sel td { background-color: color-mix(in srgb, var(--color-fg) 6%, transparent); }
+.cod-row { display: flex; flex-wrap: wrap; gap: var(--cds-gap-md); align-items: end; margin-bottom: var(--cds-gap-sm); }
+.cod details summary { cursor: pointer; font-weight: var(--cds-font-weight-medium); }
+.cod details li { margin: 4px 0; color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); }
+@media print { .cod-scroll, .cod-tall { overflow: visible; max-height: none; } .cod-filters button { display: none; } }
+</style>
+
+<div class="cod">
+  <header id="top">
+    <h1>Client Order Dashboard 2025–2026</h1>
+    <p class="cod-lede" id="takeaway" data-read lang="id">Tahun 2026 tercatat <b data-draw="t-total26" data-source="kpi" data-field="total_2026" data-row="0">—</b> unit order, <span data-draw="t-dir">—</span> <b data-draw="t-yoy" data-source="kpi" data-field="yoy_pct" data-row="0">—</b> dibanding 2025 (<b data-draw="t-total25" data-source="kpi" data-field="total_2025" data-row="0">—</b> unit). Klien terbesar 2026 adalah <b data-draw="t-topclient" data-source="kpi" data-field="top_client" data-row="0">—</b>, dengan <b data-draw="t-topshare" data-source="kpi" data-field="top_client_share" data-row="0">—</b> dari seluruh order.</p>
+    <p class="cod-note">Sumber: sheet History Order_2025 dan History Order_2026 di file asli, dibaca ulang setiap halaman dibuka. Satuan = kolom "Project Total". Order terakhir di data: <b data-draw="last-date" data-source="feed" data-field="last_date" data-row="0">—</b>.</p>
+  </header>
+
+  <div class="cod-filters" id="filters">
+    <label>Tim<select class="dash-select" data-draw="f-team" aria-label="Filter tim" data-source="orders"></select></label>
+    <label>Jenis proyek<select class="dash-select" data-draw="f-group" aria-label="Filter grup jenis proyek" data-source="orders"></select></label>
+    <label>Tipe klien<select class="dash-select" data-draw="f-ctype" aria-label="Filter tipe klien" data-source="orders"></select></label>
+    <button type="button" class="cod-btn" id="reset-filters">Reset semua filter</button>
+  </div>
+
+  <section class="cod-kpis" id="kpis">
+    <div class="cod-card cod-kpi" id="kpi-total26" data-embeddable>
+      <p class="lbl">Total order 2026</p>
+      <p class="val" data-draw="k-total26" data-source="kpi" data-field="total_2026" data-row="0">—</p>
+      <p class="delta"><span data-draw="k-yoy" data-source="kpi" data-field="yoy_pct" data-row="0">—</span> vs 2025</p>
+    </div>
+    <div class="cod-card cod-kpi" id="kpi-total25">
+      <p class="lbl">Total order 2025</p>
+      <p class="val" data-draw="k-total25" data-source="kpi" data-field="total_2025" data-row="0">—</p>
+      <p class="delta">Jan–Des 2025</p>
+    </div>
+    <div class="cod-card cod-kpi" id="kpi-clients">
+      <p class="lbl">Klien aktif 2026</p>
+      <p class="val" data-draw="k-clients26" data-source="kpi" data-field="clients_2026" data-row="0">—</p>
+      <p class="delta">2025: <span data-draw="k-clients25" data-source="kpi" data-field="clients_2025" data-row="0">—</span> klien</p>
+    </div>
+    <div class="cod-card cod-kpi" id="kpi-avg">
+      <p class="lbl">Rata-rata per bulan 2026</p>
+      <p class="val" data-draw="k-avg26" data-source="kpi" data-field="avg_month_2026" data-row="0">—</p>
+      <p class="delta">2025: <span data-draw="k-avg25" data-source="kpi" data-field="avg_month_2025" data-row="0">—</span> per bulan</p>
+    </div>
+    <div class="cod-card cod-kpi" id="kpi-peak">
+      <p class="lbl">Bulan tertinggi 2026</p>
+      <p class="val" data-draw="k-peak" data-source="kpi" data-field="peak_month" data-row="0">—</p>
+      <p class="delta"><span data-draw="k-peakqty" data-source="kpi" data-field="peak_qty" data-row="0">—</span> unit</p>
+    </div>
+  </section>
+
+  <section class="cod-card" id="trend-card" data-embeddable>
+    <h2>Order per bulan: 2025 vs 2026</h2>
+    <p class="cod-sub">Total unit order setiap bulan. Arahkan kursor ke grafik untuk melihat angka dan perubahannya.</p>
+    <div class="cod-legend" id="trend-legend"><span><i class="cod-sw" data-sw="0"></i>2025</span><span><i class="cod-sw" data-sw="1"></i>2026</span></div>
+    <div class="cod-chart" data-draw="trend" data-source="monthly"></div>
+  </section>
+
+  <div class="cod-two">
+    <section class="cod-card" id="groups-card" data-embeddable>
+      <h2>Jenis proyek: 2025 vs 2026</h2>
+      <p class="cod-sub">Klik salah satu jenis untuk memfilter seluruh dashboard. Klik lagi untuk membatalkan.</p>
+      <div class="cod-legend" id="groups-legend"><span><i class="cod-sw" data-sw="0"></i>2025</span><span><i class="cod-sw" data-sw="1"></i>2026</span></div>
+      <div class="cod-chart" data-draw="groups" data-source="groups"></div>
+    </section>
+    <section class="cod-card" id="types-card" data-embeddable>
+      <h2>Rincian jenis proyek</h2>
+      <p class="cod-sub">Semua jenis proyek seperti tertulis di sheet History, diurutkan dari order 2026 terbanyak.</p>
+      <div class="cod-scroll cod-tall">
+        <table data-source="types" data-row-key="type">
+          <thead><tr><th data-field="type">Jenis proyek</th><th data-field="group">Grup</th><th class="num" data-field="y2025">2025</th><th class="num" data-field="y2026">2026</th><th class="num" data-field="change_pct">Perubahan</th></tr></thead>
+          <tbody data-draw="types-body"></tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <section class="cod-card" id="clients-card" data-embeddable>
+    <h2>Naik-turun order per klien per bulan</h2>
+    <p class="cod-sub">Warna sel menunjukkan bulan tersibuk klien itu sendiri (makin gelap, makin banyak order). Status membandingkan Okt–Des 2026 dengan Jul–Sep 2026. Klik nama klien untuk melihat detailnya.</p>
+    <div class="cod-row">
+      <label class="cod-note">Cari klien<br><input type="search" class="cod-input" id="heat-search" placeholder="Nama klien…" aria-label="Cari klien"></label>
+      <label class="cod-note">Urutkan<br>
+        <select class="dash-select" id="heat-sort" aria-label="Urutkan klien">
+          <option value="total">Total 2 tahun terbanyak</option>
+          <option value="down">Penurunan terbesar (3 bulan)</option>
+          <option value="up">Kenaikan terbesar (3 bulan)</option>
+          <option value="yoy-down">Turun terbesar vs 2025</option>
+          <option value="yoy-up">Naik terbesar vs 2025</option>
+          <option value="name">Nama A–Z</option>
+        </select></label>
+      <label class="cod-note">Tampilkan<br>
+        <select class="dash-select" id="heat-count" aria-label="Jumlah klien yang ditampilkan">
+          <option value="20">20 klien</option>
+          <option value="50">50 klien</option>
+          <option value="all">Semua klien</option>
+        </select></label>
+    </div>
+    <p class="cod-note" data-draw="heat-count-note">—</p>
+    <div class="cod-scroll cod-tall" data-draw="heat" data-source="clientTrend"></div>
+  </section>
+
+  <section class="cod-card" id="client-detail" data-embeddable>
+    <h2>Detail klien: <span data-draw="cd-name">—</span></h2>
+    <p class="cod-msg" id="cd-hint">Pilih klien dengan mengklik namanya di tabel atas.</p>
+    <div id="cd-content" hidden>
+      <div class="cod-row"><button type="button" class="cod-btn" id="cd-clear">Hapus pilihan klien</button></div>
+      <p class="cod-note" data-draw="cd-summary">—</p>
+      <div class="cod-legend"><span><i class="cod-sw" data-sw="0"></i>2025</span><span><i class="cod-sw" data-sw="1"></i>2026</span></div>
+      <div class="cod-chart" data-draw="cd-chart" data-source="clientMonthly"></div>
+      <h3>Jenis proyek klien ini</h3>
+      <div class="cod-scroll">
+        <table data-source="clientGroups" data-row-key="type">
+          <thead><tr><th data-field="type">Jenis proyek</th><th data-field="group">Grup</th><th class="num" data-field="y2025">2025</th><th class="num" data-field="y2026">2026</th><th class="num" data-field="change_pct">Perubahan</th></tr></thead>
+          <tbody data-draw="cd-groups"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section class="cod-card" id="report-card" data-embeddable>
+    <h2>Laporan bulanan</h2>
+    <p class="cod-sub">Ringkasan tiap bulan selama 24 bulan, dimulai dari bulan terbaru. Mengikuti filter di atas.</p>
+    <div class="cod-scroll cod-tall">
+      <table data-source="monthReport" data-row-key="month">
+        <thead><tr><th data-field="label">Bulan</th><th class="num" data-field="total">Total unit</th><th class="num" data-field="mom_pct">vs bulan lalu</th><th class="num" data-field="yoy_pct">vs tahun lalu</th><th class="num" data-field="clients">Klien aktif</th><th data-field="top_client">Klien terbesar</th><th class="num" data-field="top_client_qty">Unit</th><th data-field="top_group">Jenis terbanyak</th></tr></thead>
+        <tbody data-draw="report-body"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="cod-card" id="detail-card" data-embeddable>
+    <h2>Detail order</h2>
+    <p class="cod-sub">Setiap baris order dari sheet History, terbaru di atas. Mengikuti filter di atas dan klien yang dipilih.</p>
+    <div class="cod-row">
+      <label class="cod-note">Bulan<br><select class="dash-select" data-draw="f-month" aria-label="Filter bulan detail order" data-source="orders"></select></label>
+    </div>
+    <p class="cod-note" data-draw="detail-count">—</p>
+    <div class="cod-scroll cod-tall">
+      <table data-source="orders" data-row-key="id">
+        <thead><tr><th data-field="date">Tanggal</th><th data-field="code">Kode proyek</th><th data-field="client_raw">Klien (nama asli)</th><th data-field="type">Jenis proyek</th><th data-field="team">Tim</th><th data-field="pic">PIC</th><th data-field="client_type">Tipe klien</th><th class="num" data-field="qty">Unit</th></tr></thead>
+        <tbody data-draw="detail-body"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <details class="cod-card" id="notes">
+    <summary>Cara angka dihitung dan asumsi yang dipakai</summary>
+    <ul>
+      <li>Satu baris di sheet History = satu item order. Jumlahnya diambil dari kolom "Project Total", lalu dikelompokkan menurut bulan "Order Date".</li>
+      <li>Sheet "Not Count Project" tidak dihitung. Satu baris tanpa tanggal order juga dilewati.</li>
+      <li>Angka di sini bisa beda tipis dengan sheet Main dan Report Monthly, karena kedua sheet itu diisi angka tetap, bukan dihitung dari History.</li>
+      <li>Nama klien yang ejaannya berbeda atau beda divisi (misalnya "Frontia21" dan "Frontia 21", atau Tamura 新築 dan 買取再販) digabung menurut nama latinnya. Nama asli tetap terlihat di tabel detail order.</li>
+      <li>Grup jenis proyek (CG, Movie & Animasi, Pamflet, Foto, dan seterusnya) adalah pengelompokan dari dashboard ini, bukan dari file asli.</li>
+      <li>Status klien membandingkan rata-rata Okt–Des 2026 dengan Jul–Sep 2026, memakai ambang dari sheet Description: turun/naik 30% dan 60%. "Berhenti" berarti tidak ada order sama sekali dalam 3 bulan terakhir.</li>
+      <li>Tim klien = tim yang paling banyak menangani order klien tersebut.</li>
+    </ul>
+  </details>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
+<script src="dash-lite.js"></script>
+<script src="app.js"></script>
+<script>dash.start();</script>
+</body>
+</html>
