@@ -35,8 +35,10 @@ body { margin: 0; padding: 20px; background: var(--color-bg); }
 .dash-select:focus-visible { outline: 2px solid var(--color-fg); outline-offset: 2px; }
 </style>
 <script>
-// Light unless this visitor chose dark before; set before first paint so the page does not flash.
-try { if (localStorage.getItem('theme') === 'dark') document.documentElement.dataset.theme = 'dark'; } catch (e) {}
+// Dark unless this visitor picked light with the button; set before first paint so the page does not flash.
+let lightChosen = false;
+try { lightChosen = localStorage.getItem('cod-theme') === 'light'; } catch (e) {}
+if (!lightChosen) document.documentElement.dataset.theme = 'dark';
 </script>
 </head>
 <body>
@@ -99,7 +101,7 @@ try { if (localStorage.getItem('theme') === 'dark') document.documentElement.dat
     <label>Jenis proyek<select class="dash-select" data-draw="f-group" aria-label="Filter grup jenis proyek" data-source="orders"></select></label>
     <label>Tipe klien<select class="dash-select" data-draw="f-ctype" aria-label="Filter tipe klien" data-source="orders"></select></label>
     <button type="button" class="cod-btn" id="reset-filters">Reset semua filter</button>
-    <button type="button" class="cod-btn" id="theme-toggle">Tema gelap</button>
+    <button type="button" class="cod-btn" id="theme-toggle">Tema terang</button>
   </div>
 
   <section class="cod-kpis" id="kpis">
@@ -161,6 +163,18 @@ try { if (localStorage.getItem('theme') === 'dark') document.documentElement.dat
     <p class="cod-sub">Warna sel menunjukkan bulan tersibuk klien itu sendiri (makin gelap, makin banyak order). Status membandingkan Okt–Des 2026 dengan Jul–Sep 2026. Klik nama klien untuk melihat detailnya.</p>
     <div class="cod-row">
       <label class="cod-note">Cari klien<br><input type="search" class="cod-input" id="heat-search" placeholder="Nama klien…" aria-label="Cari klien"></label>
+      <label class="cod-note">Status<br>
+        <select class="dash-select" id="heat-status" aria-label="Filter status klien">
+          <option value="">Semua status</option>
+          <option value="Naik tajam">▲▲ Naik tajam</option>
+          <option value="Naik">▲ Naik</option>
+          <option value="Stabil">● Stabil</option>
+          <option value="Turun">▼ Turun</option>
+          <option value="Turun tajam">▼▼ Turun tajam</option>
+          <option value="Berhenti">✕ Berhenti</option>
+          <option value="Baru/kembali">★ Baru/kembali</option>
+          <option value="Tidak aktif">– Tidak aktif</option>
+        </select></label>
       <label class="cod-note">Urutkan<br>
         <select class="dash-select" id="heat-sort" aria-label="Urutkan klien">
           <option value="total">Total 2 tahun terbanyak</option>
@@ -247,9 +261,13 @@ const themeBtn = document.getElementById('theme-toggle');
 const setTheme = (dark) => {
   document.documentElement.dataset.theme = dark ? 'dark' : 'light';
   themeBtn.textContent = dark ? 'Tema terang' : 'Tema gelap';
-  try { localStorage.setItem('theme', dark ? 'dark' : 'light'); } catch (e) {}
 };
-themeBtn.addEventListener('click', () => setTheme(document.documentElement.dataset.theme !== 'dark'));
+// Only a click is remembered, so the default can still change for people who never chose.
+themeBtn.addEventListener('click', () => {
+  const dark = document.documentElement.dataset.theme !== 'dark';
+  setTheme(dark);
+  try { localStorage.setItem('cod-theme', dark ? 'dark' : 'light'); } catch (e) {}
+});
 setTheme(document.documentElement.dataset.theme === 'dark');
 </script>
 </body>

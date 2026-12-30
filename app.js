@@ -434,7 +434,8 @@ function heatRows() {
   const q = (document.querySelector('#heat-search')?.value || '').trim().toLowerCase();
   const sort = document.querySelector('#heat-sort')?.value || 'total';
   const count = document.querySelector('#heat-count')?.value || '20';
-  let rows = d.data.filter((r) => !q || r.client.toLowerCase().includes(q));
+  const status = document.querySelector('#heat-status')?.value || '';
+  let rows = d.data.filter((r) => (!q || r.client.toLowerCase().includes(q)) && (!status || r.status === status));
   const nullsLast = (key, dir) => (a, b) => {
     const va = a[key], vb = b[key];
     if (va == null && vb == null) return b.total - a.total;
@@ -505,7 +506,7 @@ dash.draw('heat-count-note', (el) => {
   heatRows();
   el.textContent = dash.data('clientTrend').status === 'ok' ? `Menampilkan ${fmt(heatShown)} dari ${fmt(heatTotal)} klien.` : '—';
 });
-['#heat-search', '#heat-sort', '#heat-count'].forEach((sel) => document.querySelectorAll(sel).forEach((e) => {
+['#heat-search', '#heat-sort', '#heat-count', '#heat-status'].forEach((sel) => document.querySelectorAll(sel).forEach((e) => {
   e.addEventListener(e.tagName === 'INPUT' ? 'input' : 'change', () => { dash.draw('heat'); dash.draw('heat-count-note'); });
 }));
 
