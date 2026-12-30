@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="id">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -28,7 +28,7 @@
   --series-1: #338ced; --series-2: #e76624;
 }
 body { margin: 0; padding: 20px; background: var(--color-bg); }
-#theme-toggle { margin-left: auto; }
+#lang-label { margin-left: auto; }
 .cod { max-width: 1500px; margin: 0 auto; }
 .cod .cod-input { background-color: var(--color-panel); }
 .dash-select { font: inherit; font-size: var(--cds-font-size-caption); color: var(--color-fg); background-color: var(--color-panel); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); padding: 6px 8px; max-width: 100%; }
@@ -92,8 +92,8 @@ if (!lightChosen) document.documentElement.dataset.theme = 'dark';
 <div class="cod">
   <header id="top">
     <h1>Client Order Dashboard 2025–2026</h1>
-    <p class="cod-lede" id="takeaway" data-read lang="id">Tahun 2026 tercatat <b data-draw="t-total26" data-source="kpi" data-field="total_2026" data-row="0">—</b> unit order, <span data-draw="t-dir">—</span> <b data-draw="t-yoy" data-source="kpi" data-field="yoy_pct" data-row="0">—</b> dibanding 2025 (<b data-draw="t-total25" data-source="kpi" data-field="total_2025" data-row="0">—</b> unit). Klien terbesar 2026 adalah <b data-draw="t-topclient" data-source="kpi" data-field="top_client" data-row="0">—</b>, dengan <b data-draw="t-topshare" data-source="kpi" data-field="top_client_share" data-row="0">—</b> dari seluruh order.</p>
-    <p class="cod-note">Sumber: sheet History Order_2025 dan History Order_2026 di file asli, dibaca ulang setiap halaman dibuka. Satuan = kolom "Project Total". Order terakhir di data: <b data-draw="last-date" data-source="feed" data-field="last_date" data-row="0">—</b>.</p>
+    <p class="cod-lede" id="takeaway" data-read data-tpl>Tahun 2026 tercatat <b data-draw="t-total26" data-source="kpi" data-field="total_2026" data-row="0">—</b> unit order, <span data-draw="t-dir">—</span> <b data-draw="t-yoy" data-source="kpi" data-field="yoy_pct" data-row="0">—</b> dibanding 2025 (<b data-draw="t-total25" data-source="kpi" data-field="total_2025" data-row="0">—</b> unit). Klien terbesar 2026 adalah <b data-draw="t-topclient" data-source="kpi" data-field="top_client" data-row="0">—</b>, dengan <b data-draw="t-topshare" data-source="kpi" data-field="top_client_share" data-row="0">—</b> dari seluruh order.</p>
+    <p class="cod-note" data-tpl>Sumber: sheet History Order_2025 dan History Order_2026 di file asli, dibaca ulang setiap halaman dibuka. Satuan = kolom "Project Total". Order terakhir di data: <b data-draw="last-date" data-source="feed" data-field="last_date" data-row="0">—</b>.</p>
   </header>
 
   <div class="cod-filters" id="filters">
@@ -101,6 +101,11 @@ if (!lightChosen) document.documentElement.dataset.theme = 'dark';
     <label>Jenis proyek<select class="dash-select" data-draw="f-group" aria-label="Filter grup jenis proyek" data-source="orders"></select></label>
     <label>Tipe klien<select class="dash-select" data-draw="f-ctype" aria-label="Filter tipe klien" data-source="orders"></select></label>
     <button type="button" class="cod-btn" id="reset-filters">Reset semua filter</button>
+    <label id="lang-label">Bahasa<select class="dash-select" id="lang-select" aria-label="Bahasa">
+      <option value="en">English</option>
+      <option value="ja">日本語</option>
+      <option value="id">Bahasa Indonesia</option>
+    </select></label>
     <button type="button" class="cod-btn" id="theme-toggle">Tema terang</button>
   </div>
 
@@ -108,7 +113,7 @@ if (!lightChosen) document.documentElement.dataset.theme = 'dark';
     <div class="cod-card cod-kpi" id="kpi-total26" data-embeddable>
       <p class="lbl">Total order 2026</p>
       <p class="val" data-draw="k-total26" data-source="kpi" data-field="total_2026" data-row="0">—</p>
-      <p class="delta"><span data-draw="k-yoy" data-source="kpi" data-field="yoy_pct" data-row="0">—</span> vs 2025</p>
+      <p class="delta" data-tpl><span data-draw="k-yoy" data-source="kpi" data-field="yoy_pct" data-row="0">—</span> vs 2025</p>
     </div>
     <div class="cod-card cod-kpi" id="kpi-total25">
       <p class="lbl">Total order 2025</p>
@@ -118,17 +123,17 @@ if (!lightChosen) document.documentElement.dataset.theme = 'dark';
     <div class="cod-card cod-kpi" id="kpi-clients">
       <p class="lbl">Klien aktif 2026</p>
       <p class="val" data-draw="k-clients26" data-source="kpi" data-field="clients_2026" data-row="0">—</p>
-      <p class="delta">2025: <span data-draw="k-clients25" data-source="kpi" data-field="clients_2025" data-row="0">—</span> klien</p>
+      <p class="delta" data-tpl>2025: <span data-draw="k-clients25" data-source="kpi" data-field="clients_2025" data-row="0">—</span> klien</p>
     </div>
     <div class="cod-card cod-kpi" id="kpi-avg">
       <p class="lbl">Rata-rata per bulan 2026</p>
       <p class="val" data-draw="k-avg26" data-source="kpi" data-field="avg_month_2026" data-row="0">—</p>
-      <p class="delta">2025: <span data-draw="k-avg25" data-source="kpi" data-field="avg_month_2025" data-row="0">—</span> per bulan</p>
+      <p class="delta" data-tpl>2025: <span data-draw="k-avg25" data-source="kpi" data-field="avg_month_2025" data-row="0">—</span> per bulan</p>
     </div>
     <div class="cod-card cod-kpi" id="kpi-peak">
       <p class="lbl">Bulan tertinggi 2026</p>
       <p class="val" data-draw="k-peak" data-source="kpi" data-field="peak_month" data-row="0">—</p>
-      <p class="delta"><span data-draw="k-peakqty" data-source="kpi" data-field="peak_qty" data-row="0">—</span> unit</p>
+      <p class="delta" data-tpl><span data-draw="k-peakqty" data-source="kpi" data-field="peak_qty" data-row="0">—</span> unit</p>
     </div>
   </section>
 
@@ -196,7 +201,7 @@ if (!lightChosen) document.documentElement.dataset.theme = 'dark';
   </section>
 
   <section class="cod-card" id="client-detail" data-embeddable>
-    <h2>Detail klien: <span data-draw="cd-name">—</span></h2>
+    <h2 data-tpl>Detail klien: <span data-draw="cd-name">—</span></h2>
     <p class="cod-msg" id="cd-hint">Pilih klien dengan mengklik namanya di tabel atas.</p>
     <div id="cd-content" hidden>
       <div class="cod-row"><button type="button" class="cod-btn" id="cd-clear">Hapus pilihan klien</button></div>
@@ -252,23 +257,11 @@ if (!lightChosen) document.documentElement.dataset.theme = 'dark';
     </ul>
   </details>
 </div>
+<!-- First, so the chosen language shows before the chart library has loaded. -->
+<script src="i18n.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
 <script src="dash-lite.js"></script>
 <script src="app.js"></script>
-<script>
-dash.start();
-const themeBtn = document.getElementById('theme-toggle');
-const setTheme = (dark) => {
-  document.documentElement.dataset.theme = dark ? 'dark' : 'light';
-  themeBtn.textContent = dark ? 'Tema terang' : 'Tema gelap';
-};
-// Only a click is remembered, so the default can still change for people who never chose.
-themeBtn.addEventListener('click', () => {
-  const dark = document.documentElement.dataset.theme !== 'dark';
-  setTheme(dark);
-  try { localStorage.setItem('cod-theme', dark ? 'dark' : 'light'); } catch (e) {}
-});
-setTheme(document.documentElement.dataset.theme === 'dark');
-</script>
+<script>dash.start();</script>
 </body>
 </html>

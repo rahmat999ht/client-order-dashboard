@@ -1,11 +1,18 @@
 // ---------- helpers ----------
-const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
-const LOC = d3.formatLocale({decimal: ',', thousands: '.', grouping: [3], currency: ['Rp', '']});
-const fmt = LOC.format(',.0f');
-const fmt1 = LOC.format(',.1f');
+// LANG, MON (month names), t and tf (translation) come from i18n.js.
+const LOCS = {
+  id: d3.formatLocale({decimal: ',', thousands: '.', grouping: [3], currency: ['Rp', '']}),
+  en: d3.formatLocale({decimal: '.', thousands: ',', grouping: [3], currency: ['', '']}),
+};
+const loc = () => LOCS[LANG] || LOCS.en; // Japanese writes numbers the way English does
+const fmt = (v) => loc().format(',.0f')(v);
+const fmt1 = (v) => loc().format(',.1f')(v);
+const units = (v) => LANG === 'en' && v === 1 ? '1 unit' : tf('{0} unit', fmt(v));
 const pct = (v) => (v == null || !isFinite(v)) ? '—' : (v > 0 ? '+' : '') + fmt1(v * 100) + '%';
 const share = (v) => (v == null || !isFinite(v)) ? '—' : fmt1(v * 100) + '%';
-const monthLabel = (m) => MON[+m.slice(5) - 1] + ' ' + m.slice(2, 4);
+const monthLabel = (m) => LANG === 'ja' ? `${m.slice(2, 4)}年${MON[+m.slice(5) - 1]}` : MON[+m.slice(5) - 1] + ' ' + m.slice(2, 4);
+const dayMonth = (d) => LANG === 'ja' ? `${MON[+d.slice(5, 7) - 1]}${+d.slice(8)}日` : `${+d.slice(8)} ${MON[+d.slice(5, 7) - 1]}`;
+const dateLabel = (d) => LANG === 'ja' ? `${d.slice(0, 4)}年${dayMonth(d)}` : `${dayMonth(d)} ${d.slice(0, 4)}`;
 const MONTHS = [];
 for (const y of [2025, 2026]) for (let m = 1; m <= 12; m++) MONTHS.push(`${y}-${String(m).padStart(2, '0')}`);
 const PREV3 = ['2026-07', '2026-08', '2026-09'];
@@ -39,7 +46,7 @@ const partial = () => {
   const f = dash.data('feed');
   const d = f.status === 'ok' && f.data && f.data[0] ? f.data[0].last_date : '';
   const now = new Date(), ym = now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0');
-  return d && d.slice(0, 7) === ym ? {month: d.slice(0, 7), day: +d.slice(8), mon: MON[+d.slice(5, 7) - 1]} : {};
+  return d && d.slice(0, 7) === ym ? {month: d.slice(0, 7), upto: ' ' + tf('(s.d. {0})', dayMonth(d))} : {};
 };
 
 // ---------- loader: live order rows from the Web_Feed sheet ----------
@@ -243,8 +250,8 @@ dash.calc('clientGroups', {
 
 // ---------- small drawing helpers ----------
 function statusText(st) {
-  if (st === 'error') return 'Data gagal dimuat.';
-  if (st === 'loading') return 'Memuat data…';
+  if (st === 'error') return t('Data gagal dimuat.');
+  if (st === 'loading') return t('Memuat data…');
   return '—';
 }
 function msg(text) { const p = document.createElement('p'); p.className = 'cod-msg'; p.textContent = text; return p; }
@@ -269,7 +276,8 @@ function makeTip(el) {
     hide() { tip.hidden = true; },
   };
 }
-const textWidth = (s) => String(s).length * 7 + 6;
+// Japanese characters are about twice as wide as latin ones.
+const textWidth = (s) => [...String(s)].reduce((w, ch) => w + (ch > '\u2e7f' ? 13 : 7), 6);
 
 // ---------- headline sentence & KPI tiles ----------
 function kpiDraw(name, field, format, colorBySign) {
@@ -297,12 +305,12 @@ kpiDraw('k-peakqty', 'peak_qty', fmt);
 dash.draw('last-date', (el) => {
   const f = dash.data('feed');
   const d = f.status === 'ok' && f.data && f.data[0] ? f.data[0].last_date : null;
-  el.textContent = d ? `${+d.slice(8)} ${MON[+d.slice(5, 7) - 1]} ${d.slice(0, 4)}` : '—';
+  el.textContent = d ? dateLabel(d) : '—';
 });
 dash.draw('t-dir', (el) => {
   const k = dash.data('kpi');
   const v = k.status === 'ok' && k.data && k.data[0] ? k.data[0].yoy_pct : null;
-  el.textContent = v == null ? '—' : v >= 0 ? 'naik' : 'turun';
+  el.textContent = v == null ? '—' : t(v >= 0 ? 'naik' : 'turun');
 });
 
 // ---------- filters ----------
@@ -310,7 +318,7 @@ function filterSelect(name, param, field, allLabel) {
   dash.draw(name, (sel) => {
     const d = dash.data('orders');
     const vals = d.status === 'ok' ? [...new Set(d.data.map((r) => r[field]))].filter((v) => v && v !== '(kosong)').sort() : [];
-    sel.replaceChildren(new Option(allLabel, ''), ...vals.map((v) => new Option(v, v)));
+    sel.replaceChildren(new Option(t(allLabel), ''), ...vals.map((v) => new Option(t(v), v)));
     sel.value = dash.params()[param] || '';
     sel.onchange = () => dash.setParams({[param]: sel.value});
   });
@@ -319,7 +327,7 @@ filterSelect('f-team', 'team', 'team', 'Semua tim');
 filterSelect('f-group', 'group', 'group', 'Semua jenis');
 filterSelect('f-ctype', 'ctype', 'client_type', 'Semua tipe klien');
 dash.draw('f-month', (sel) => {
-  sel.replaceChildren(new Option('Semua bulan', ''), ...MONTHS.slice().reverse().map((m) => new Option(monthLabel(m), m)));
+  sel.replaceChildren(new Option(t('Semua bulan'), ''), ...MONTHS.slice().reverse().map((m) => new Option(monthLabel(m), m)));
   sel.value = dash.params().dmonth || '';
   sel.onchange = () => dash.setParams({dmonth: sel.value});
 });
@@ -344,7 +352,7 @@ dash.draw('trend', (el) => {
   const m = {t: 14, r: 44, b: 28, l: textWidth(fmt(y.domain()[1]))};
   const x = d3.scalePoint().domain(d3.range(1, 13)).range([m.l, W - m.r]).padding(0.4);
   const svg = d3.create('svg').attr('width', W).attr('height', H).attr('role', 'img')
-    .attr('aria-label', 'Grafik garis total order per bulan, 2025 dibandingkan 2026');
+    .attr('aria-label', t('Grafik garis total order per bulan, 2025 dibandingkan 2026'));
   svg.append('g').attr('class', 'cod-grid').selectAll('line').data(y.ticks(5)).join('line')
     .attr('x1', m.l).attr('x2', W - m.r).attr('y1', y).attr('y2', y);
   svg.append('g').selectAll('text').data(y.ticks(5)).join('text')
@@ -378,7 +386,7 @@ dash.draw('trend', (el) => {
       const [px] = d3.pointer(ev);
       const r = rows.reduce((best, cur) => Math.abs(x(cur.month_num) - px) < Math.abs(x(best.month_num) - px) ? cur : best);
       guide.attr('x1', x(r.month_num)).attr('x2', x(r.month_num)).style('opacity', 1);
-      tip.show([[r.label, true], [`2025: ${fmt(r.y2025)} unit`], [`2026: ${fmt(r.y2026)} unit${run.month === '2026-' + String(r.month_num).padStart(2, '0') ? ` (s.d. ${run.day} ${run.mon})` : ''}`], [`Perubahan: ${pct(r.change_pct)}`, true]],
+      tip.show([[r.label, true], [`2025: ${units(r.y2025)}`], [`2026: ${units(r.y2026)}${run.month === '2026-' + String(r.month_num).padStart(2, '0') ? run.upto : ''}`], [`${t('Perubahan')}: ${pct(r.change_pct)}`, true]],
         x(r.month_num), y(Math.max(r.y2025, r.y2026)));
     })
     .on('pointerleave', () => { guide.style('opacity', 0); tip.hide(); });
@@ -389,16 +397,16 @@ dash.draw('groups', (el) => {
   const d = dash.data('groups');
   if (d.status !== 'ok' || !d.data) { el.replaceChildren(msg(statusText(d.status))); return; }
   const rows = d.data, picked = dash.params().group || '';
-  if (!rows.length) { el.replaceChildren(msg('Tidak ada order untuk filter ini.')); return; }
-  const W = Math.max(280, el.clientWidth), lw = Math.min(150, d3.max(rows, (r) => textWidth(r.group)));
+  if (!rows.length) { el.replaceChildren(msg(t('Tidak ada order untuk filter ini.'))); return; }
+  const W = Math.max(280, el.clientWidth), lw = Math.min(150, d3.max(rows, (r) => textWidth(t(r.group))));
   const band = 34, H = rows.length * band + 8;
   const vmax = d3.max(rows, (r) => Math.max(r.y2025, r.y2026)) || 1;
   const x = d3.scaleLinear().domain([0, vmax]).range([lw, W - textWidth(fmt(vmax)) - 4]);
   const svg = d3.create('svg').attr('width', W).attr('height', H).attr('role', 'img')
-    .attr('aria-label', 'Grafik batang jenis proyek, 2025 dibandingkan 2026');
+    .attr('aria-label', t('Grafik batang jenis proyek, 2025 dibandingkan 2026'));
   const g = svg.selectAll('g').data(rows).join('g').attr('transform', (r, i) => `translate(0,${i * band + 4})`)
     .style('cursor', 'pointer').style('opacity', (r) => picked && picked !== r.group ? 0.35 : 1);
-  g.append('text').attr('class', 'lbl-strong').attr('x', 0).attr('y', 13).attr('dy', '0.32em').text((r) => r.group);
+  g.append('text').attr('class', 'lbl-strong').attr('x', 0).attr('y', 13).attr('dy', '0.32em').text((r) => t(r.group));
   [['y2025', 0, dash.colors[0]], ['y2026', 1, dash.colors[1]]].forEach(([k, i, c]) => {
     g.append('rect').attr('x', lw).attr('y', 2 + i * 13).attr('height', 11).attr('rx', 2)
       .attr('width', (r) => Math.max(0, x(r[k]) - lw)).style('fill', c);
@@ -409,7 +417,7 @@ dash.draw('groups', (el) => {
   g.append('rect').attr('x', 0).attr('y', 0).attr('width', W).attr('height', band - 4).attr('fill', 'transparent')
     .on('pointermove', (ev, r) => {
       const [px, py] = d3.pointer(ev, el);
-      tip.show([[r.group, true], [`2025: ${fmt(r.y2025)} unit`], [`2026: ${fmt(r.y2026)} unit (${share(r.share_2026)} dari 2026)`], [`Perubahan: ${pct(r.change_pct)}`, true]], px, py);
+      tip.show([[t(r.group), true], [`2025: ${units(r.y2025)}`], [`2026: ${units(r.y2026)} ${tf('({0} dari 2026)', share(r.share_2026))}`], [`${t('Perubahan')}: ${pct(r.change_pct)}`, true]], px, py);
     })
     .on('pointerleave', () => tip.hide())
     .on('click', (ev, r) => dash.setParams({group: picked === r.group ? '' : r.group}));
@@ -421,7 +429,7 @@ dash.draw('types-body', (tb) => {
   if (d.status !== 'ok' || !d.data) { const tr = document.createElement('tr'); tr.appendChild(td(statusText(d.status))); tb.replaceChildren(tr); return; }
   tb.replaceChildren(...d.data.map((r) => {
     const tr = document.createElement('tr'); tr.dataset.key = encodeURIComponent(r.type);
-    tr.append(td(r.type), td(r.group), td(fmt(r.y2025), 'num'), td(fmt(r.y2026), 'num'), changeCell(r.change_pct));
+    tr.append(td(r.type), td(t(r.group)), td(fmt(r.y2025), 'num'), td(fmt(r.y2026), 'num'), changeCell(r.change_pct));
     return tr;
   }));
 });
@@ -458,16 +466,16 @@ dash.draw('heat', (el) => {
   const rows = heatRows();
   const st = dash.data('clientTrend').status;
   if (!rows) { el.replaceChildren(msg(statusText(st))); return; }
-  if (!rows.length) { el.replaceChildren(msg('Tidak ada klien yang cocok.')); return; }
+  if (!rows.length) { el.replaceChildren(msg(t('Tidak ada klien yang cocok.'))); return; }
   const picked = dash.params().client || '';
   const table = document.createElement('table');
   table.className = 'cod-heat';
   table.dataset.source = 'clientTrend'; table.dataset.rowKey = 'client';
   const head = document.createElement('tr');
   const th = (text, field, cls) => { const h = document.createElement('th'); h.textContent = text; if (field) h.dataset.field = field; if (cls) h.className = cls; return h; };
-  head.append(th('Klien', 'client'), th('Tim', 'team'), th('Total 2 th', 'total', 'num'));
+  head.append(th(t('Klien'), 'client'), th(t('Tim'), 'team'), th(t('Total 2 th'), 'total', 'num'));
   MONTHS.forEach((m, i) => head.append(th(monthLabel(m).replace(' ', '\u00a0'), m, 'm' + (i % 12 === 0 ? ' yr' : ''))));
-  head.append(th('3 bln terakhir', 'trend_pct', 'num'), th('Status', 'status'), th('vs 2025', 'yoy_pct', 'num'));
+  head.append(th(t('3 bln terakhir'), 'trend_pct', 'num'), th(t('Status'), 'status'), th(t('vs 2025'), 'yoy_pct', 'num'));
   const thead = document.createElement('thead'); thead.appendChild(head);
   const tbody = document.createElement('tbody');
   const base = dash.colors[0];
@@ -490,12 +498,12 @@ dash.draw('heat', (el) => {
         c.style.backgroundColor = `color-mix(in srgb, ${base} ${p}%, transparent)`;
         if (p > 58) c.style.color = '#fff';
       } else c.style.color = 'var(--color-fg-muted)';
-      c.title = `${r.client} · ${monthLabel(m)}: ${fmt(v)} unit`;
+      c.title = `${r.client} · ${monthLabel(m)}: ${units(v)}`;
       tr.appendChild(c);
     });
     tr.appendChild(changeCell(r.trend_pct));
     const [icon, cls] = STATUS_LOOK[r.status] || ['', ''];
-    const sc = td(`${icon} ${r.status}`); if (cls) sc.classList.add(cls);
+    const sc = td(`${icon} ${t(r.status)}`); if (cls) sc.classList.add(cls);
     tr.append(sc, changeCell(r.yoy_pct));
     tbody.appendChild(tr);
   }
@@ -504,7 +512,7 @@ dash.draw('heat', (el) => {
 });
 dash.draw('heat-count-note', (el) => {
   heatRows();
-  el.textContent = dash.data('clientTrend').status === 'ok' ? `Menampilkan ${fmt(heatShown)} dari ${fmt(heatTotal)} klien.` : '—';
+  el.textContent = dash.data('clientTrend').status === 'ok' ? tf('Menampilkan {0} dari {1} klien.', fmt(heatShown), fmt(heatTotal)) : '—';
 });
 ['#heat-search', '#heat-sort', '#heat-count', '#heat-status'].forEach((sel) => document.querySelectorAll(sel).forEach((e) => {
   e.addEventListener(e.tagName === 'INPUT' ? 'input' : 'change', () => { dash.draw('heat'); dash.draw('heat-count-note'); });
@@ -516,8 +524,9 @@ dash.draw('cd-summary', (el) => {
   const c = dash.params().client, d = dash.data('clientTrend');
   const r = c && d.status === 'ok' ? d.data.find((x) => x.client === c) : null;
   el.textContent = r
-    ? `Tim ${r.team} · 2025: ${fmt(r.total_2025)} unit · 2026: ${fmt(r.total_2026)} unit (${pct(r.yoy_pct)}) · Jul–Sep 2026: ${fmt(r.prev3)} → Okt–Des 2026: ${fmt(r.last3)} · Status: ${r.status}`
-    : (c ? 'Klien ini tidak punya order dengan filter yang sedang dipakai.' : '—');
+    ? tf('Tim {0} · 2025: {1} · 2026: {2} ({3}) · Jul–Sep 2026: {4} → Okt–Des 2026: {5} · Status: {6}',
+      r.team, units(r.total_2025), units(r.total_2026), pct(r.yoy_pct), fmt(r.prev3), fmt(r.last3), t(r.status))
+    : (c ? t('Klien ini tidak punya order dengan filter yang sedang dipakai.') : '—');
 });
 dash.draw('cd-chart', (el) => {
   const d = dash.data('clientMonthly');
@@ -530,7 +539,7 @@ dash.draw('cd-chart', (el) => {
   const ml = textWidth(fmt(y.domain()[1]));
   const x = d3.scaleBand().domain(rows.map((r) => r.month)).range([ml, W - 4]).paddingInner(0.2);
   const svg = d3.create('svg').attr('width', W).attr('height', H).attr('role', 'img')
-    .attr('aria-label', `Grafik batang order per bulan untuk ${dash.params().client}`);
+    .attr('aria-label', tf('Grafik batang order per bulan untuk {0}', dash.params().client));
   svg.append('g').attr('class', 'cod-grid').selectAll('line').data(y.ticks(4)).join('line')
     .attr('x1', ml).attr('x2', W - 4).attr('y1', y).attr('y2', y);
   svg.append('g').selectAll('text').data(y.ticks(4)).join('text')
@@ -549,7 +558,7 @@ dash.draw('cd-chart', (el) => {
   const tip = makeTip(el);
   svg.append('g').selectAll('rect').data(rows).join('rect')
     .attr('x', (r) => x(r.month) - 1).attr('width', x.step()).attr('y', 0).attr('height', H - 28).attr('fill', 'transparent')
-    .on('pointermove', (ev, r) => { const [px, py] = d3.pointer(ev, el); tip.show([[r.label, true], [`${fmt(r.qty)} unit`]], px, py); })
+    .on('pointermove', (ev, r) => { const [px, py] = d3.pointer(ev, el); tip.show([[r.label, true], [units(r.qty)]], px, py); })
     .on('pointerleave', () => tip.hide());
 });
 dash.draw('cd-groups', (tb) => {
@@ -557,7 +566,7 @@ dash.draw('cd-groups', (tb) => {
   if (d.status !== 'ok' || !d.data) { tb.replaceChildren(); return; }
   tb.replaceChildren(...d.data.map((r) => {
     const tr = document.createElement('tr'); tr.dataset.key = encodeURIComponent(r.type);
-    tr.append(td(r.type), td(r.group), td(fmt(r.y2025), 'num'), td(fmt(r.y2026), 'num'), changeCell(r.change_pct));
+    tr.append(td(r.type), td(t(r.group)), td(fmt(r.y2025), 'num'), td(fmt(r.y2026), 'num'), changeCell(r.change_pct));
     return tr;
   }));
 });
@@ -569,8 +578,8 @@ dash.draw('report-body', (tb) => {
   const run = partial();
   tb.replaceChildren(...d.data.map((r) => {
     const tr = document.createElement('tr'); tr.dataset.key = r.month;
-    tr.append(td(r.label + (r.month === run.month ? ` (s.d. ${run.day})` : '')), td(fmt(r.total), 'num'), changeCell(r.mom_pct), changeCell(r.yoy_pct),
-      td(fmt(r.clients), 'num'), td(r.top_client || '—'), td(r.top_client_qty == null ? '—' : fmt(r.top_client_qty), 'num'), td(r.top_group || '—'));
+    tr.append(td(r.label + (r.month === run.month ? run.upto : '')), td(fmt(r.total), 'num'), changeCell(r.mom_pct), changeCell(r.yoy_pct),
+      td(fmt(r.clients), 'num'), td(r.top_client || '—'), td(r.top_client_qty == null ? '—' : fmt(r.top_client_qty), 'num'), td(r.top_group ? t(r.top_group) : '—'));
     return tr;
   }));
 });
@@ -589,7 +598,8 @@ dash.draw('detail-body', (tb) => {
   if (!rows) { const tr = document.createElement('tr'); tr.appendChild(td(statusText(dash.data('orders').status))); tb.replaceChildren(tr); return; }
   tb.replaceChildren(...rows.slice(0, DETAIL_LIMIT).map((r) => {
     const tr = document.createElement('tr'); tr.dataset.key = String(r.id);
-    tr.append(td(`${r.date.slice(8)} ${MON[+r.date.slice(5, 7) - 1]} ${r.date.slice(0, 4)}`), td(r.code), td(r.client_raw), td(r.type), td(r.team), td(r.pic), td(r.client_type), td(fmt(r.qty), 'num'));
+    const date = LANG === 'ja' ? r.date.replace(/-/g, '/') : `${r.date.slice(8)} ${MON[+r.date.slice(5, 7) - 1]} ${r.date.slice(0, 4)}`;
+    tr.append(td(date), td(r.code), td(r.client_raw), td(r.type), td(t(r.team)), td(t(r.pic)), td(t(r.client_type)), td(fmt(r.qty), 'num'));
     return tr;
   }));
 });
@@ -597,7 +607,7 @@ dash.draw('detail-count', (el) => {
   const rows = detailRows();
   if (!rows) { el.textContent = '—'; return; }
   const p = dash.params();
-  const scope = [p.client ? `klien ${p.client}` : null, p.dmonth ? monthLabel(p.dmonth) : null].filter(Boolean).join(', ');
-  el.textContent = `${fmt(rows.length)} baris, ${fmt(total(rows))} unit${scope ? ' · ' + scope : ''}.` +
-    (rows.length > DETAIL_LIMIT ? ` Ditampilkan ${fmt(DETAIL_LIMIT)} terbaru; pilih klien atau bulan untuk mempersempit.` : '');
+  const scope = [p.client ? tf('klien {0}', p.client) : null, p.dmonth ? monthLabel(p.dmonth) : null].filter(Boolean).join(', ');
+  el.textContent = tf('{0} baris, {1}{2}.', fmt(rows.length), units(total(rows)), scope ? ' · ' + scope : '') +
+    (rows.length > DETAIL_LIMIT ? tf(' Ditampilkan {0} terbaru; pilih klien atau bulan untuk mempersempit.', fmt(DETAIL_LIMIT)) : '');
 });
